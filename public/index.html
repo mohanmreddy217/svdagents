@@ -419,7 +419,7 @@ function openLog(ed){
   if(bk&&!(q>0)){fe.textContent='Enter the area in sq yd.';return}
   if(bk&&ty==='FARM'&&!(val>0)){fe.textContent='Enter the sale value for farm land.';return}
   const a={id:ed?ed.id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t,m:$('a2').value,d:$('a3').value,c,ty:bk?ty:'',p:bk?$('a6').value.trim():'',q:bk?q:0,val:bk&&ty==='FARM'?val:0,del:false};
-  if(await saveAct(a)){$('mp').value=a.d.slice(0,7);$('dlg').close();render()}else fe.textContent=SAVEERR||'Could not save to the shared database. Try again.'};
+  if(await saveAct(a)){const mm=merged()[a.m];$('dlg').close();setMain(mm&&INT_TEAMS.indexOf(mm.team)>-1?'internal':'team');if(!ed){teamF='ALL';view='perf'}$('mp').value=a.d.slice(0,7);render()}else fe.textContent=SAVEERR||'Could not save to the shared database. Try again.'};
  $('dlg').showModal();
 }
 function drawChart(R,names,T){

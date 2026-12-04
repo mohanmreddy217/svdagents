@@ -215,6 +215,31 @@ th,td{padding:8px 6px;font-size:14px;overflow-wrap:anywhere}.mono{font-size:12px
 .sbtns button.cur{opacity:1;outline:3px solid #111;outline-offset:2px}
 .pj-panel .fg{margin-top:4px}
 @media(max-width:700px){.mainnav{gap:6px}.mainnav button{padding:10px 6px;font-size:13px}.pjtabs{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch}.pjtabs button{flex:0 0 150px}}
+/* smooth buttons everywhere */
+button,.btn{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background-color .22s ease,color .22s ease,border-color .22s ease,box-shadow .22s ease,opacity .22s ease,filter .22s ease,transform .18s cubic-bezier(.2,.8,.2,1)}
+.btn,.mainnav button,.pjtabs button,.legend button,.roles button,.sbtns button,.agrid button,.dir button,.ladder button{will-change:transform}
+.btn:hover:not(:disabled){filter:brightness(1.07);box-shadow:0 6px 16px -8px rgba(8,73,44,.55);transform:translateY(-1px)}
+.btn.sm:hover:not(:disabled),.btn.ghost:hover:not(:disabled){background-color:rgba(15,122,74,.08);border-color:var(--red);filter:none}
+.who .btn.sm:hover:not(:disabled){background-color:#ffffff22;border-color:#fff}
+.btn.del:hover:not(:disabled){background-color:#fdecea;border-color:#b42318}
+.mainnav button:hover,.pjtabs button:hover,.legend button:hover,.roles button:hover,.agrid button:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}
+.sbtns button:hover{opacity:.85;transform:translateY(-1px)}.sbtns button.cur:hover{opacity:1}
+.ladder button:hover:not(.on){background-color:#e2f1e8}.ladder button:hover{transform:translateX(3px)}
+.seg button:hover:not(.on){background-color:var(--soft)}
+.pwt:hover{color:var(--goldink)}
+.btn:active:not(:disabled),.mainnav button:active,.pjtabs button:active,.legend button:active,.roles button:active,.sbtns button:active,.agrid button:active,.ladder button:active,.dir button:active{transform:scale(.97);transition-duration:.08s;box-shadow:none}
+.btn:disabled{opacity:.7;cursor:progress}
+.btn.busy{position:relative;color:transparent!important}
+.btn.busy::after{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:2.5px solid #ffffff66;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.btn.sm.busy::after{border-color:rgba(15,122,74,.25);border-top-color:var(--red)}
+@keyframes spin{to{transform:rotate(360deg)}}
+dialog[open]{animation:dlgIn .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+dialog.wide{width:min(980px,96vw)}
+.imp{max-height:55vh;overflow:auto;border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.imp table{font-size:13px}.imp td,.imp th{padding:6px 8px}.imp .mono{white-space:nowrap}.imp select{padding:6px 8px;font-size:13px;min-width:150px}
+.imp .ok{color:#2a7d4f;font-weight:700}.imp .no{color:#b42318;font-weight:700}.imp .wn{color:#b45309;font-size:12px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}.btn.busy::after{animation-duration:1.4s!important}button:hover,.btn:hover{transform:none!important}}
 </style>
 </head>
 <body>
@@ -246,7 +271,7 @@ th,td{padding:8px 6px;font-size:14px;overflow-wrap:anywhere}.mono{font-size:12px
       <section class="card">
         <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:12px">
           <div><h2 style="font-size:22px" id="tt"></h2><div class="hint" style="margin:2px 0 0" id="ts"></div></div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm hide" id="log">Log visit / booking</button><button class="btn sm hide" id="exp">Download Excel</button><button class="btn sm hide" id="ren">Rename team</button><button class="btn sm hide" id="add" style="background:var(--red);color:#fff;border-color:transparent">+ Add member</button></div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm hide" id="log">Log visit / booking</button><button class="btn sm hide" id="exp">Download Excel</button><button class="btn sm hide" id="imp">Import from Excel</button><input type="file" id="impf" class="hide" accept=".xlsx,.xls"><button class="btn sm hide" id="ren">Rename team</button><button class="btn sm hide" id="add" style="background:var(--red);color:#fff;border-color:transparent">+ Add member</button></div></div>
         <div class="tools"><div class="seg"><button id="vl" class="on">List</button><button id="vc">Flow chart</button><button id="vp">Performance</button><button id="vm">Commission</button></div><input type="month" id="mp" class="hide" style="width:auto" aria-label="Month"><input type="search" id="q" placeholder="Search name, ID or team" aria-label="Search"></div>
         <div class="tbl" id="list"></div><div class="chart hide" id="chart"></div><div class="tbl hide" id="perf"></div>
       </section>
@@ -305,7 +330,7 @@ function render(){
  $('ts').textContent=(teamF!=='ALL'&&T[teamF].l?'Leader: '+T[teamF].l+' · ':'')+L.length+' shown';
  $('add').classList.toggle('hide',!can('add'));
  $('bn').classList.toggle('hide',!(role!=='viewer'&&!dbx&&!PERSIST));
- $('ren').classList.toggle('hide',!(can('add')&&teamF!=='ALL'&&sec!=='internal'));$('exp').classList.toggle('hide',role!=='admin');
+ $('ren').classList.toggle('hide',!(can('add')&&teamF!=='ALL'&&sec!=='internal'));$('exp').classList.toggle('hide',role!=='admin');$('imp').classList.toggle('hide',role!=='admin');
  [['vl','list'],['vc','chart'],['vp','perf'],['vm','comm']].forEach(([b,v])=>$(b).classList.toggle('on',view===v));
  $('vm').classList.toggle('hide',vw);$('log').classList.toggle('hide',!can('add'));
  $('list').classList.toggle('hide',view!=='list');$('chart').classList.toggle('hide',view!=='chart');
@@ -488,7 +513,99 @@ function askDel(n){if(!can('del'))return;const m=merged()[n];
  <div class="row2"><button class="btn del" id="yd" style="background:#b42318;color:#fff;border:0">Delete</button><button class="btn ghost" id="nd">Cancel</button></div>`);
  $('nd').onclick=closeM;$('yd').onclick=async()=>{await save({...m,del:true});closeM()};
 }
-$('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&!IMPBUSY)$('dlg').close()});$('dlg').addEventListener('close',()=>$('dlg').classList.remove('wide'));$('dlg').addEventListener('cancel',e=>{if(IMPBUSY)e.preventDefault()});
+/* ---------- Import members from the enrollment Excel (admin) ---------- */
+let IMPBUSY=false,IMP=[];
+const XLSX_URL='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';
+function loadXlsx(){if(window.XLSX)return Promise.resolve(window.XLSX);return new Promise((ok,no)=>{const s=document.createElement('script');s.src=XLSX_URL;s.onload=()=>window.XLSX?ok(window.XLSX):no(new Error('reader missing'));s.onerror=()=>no(new Error('could not load the Excel reader'));document.head.appendChild(s)})}
+const nkey=s=>String(s||'').toUpperCase().replace(/[^A-Z]/g,'');
+const okAad=v=>{const d=dig(v);return d.length===12&&/^[2-9]/.test(d)?d:''};
+const okPan=v=>{const p=String(v||'').replace(/\s/g,'').toUpperCase();return /^[A-Z]{5}\d{4}[A-Z]$/.test(p)?p:''};
+const okPh=v=>{const d=dig(v);return /^[6-9]\d{9}$/.test(d)?d:''};
+const tidy=s=>String(s==null?'':s).replace(/\s+/g,' ').trim().toUpperCase();
+function xlDate(v,X){
+ const z=n=>String(n).padStart(2,'0');
+ if(typeof v==='number'){const c=X.SSF.parse_date_code(v);if(c)return c.y+'-'+z(c.m)+'-'+z(c.d)}
+ if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+z(v.getMonth()+1)+'-'+z(v.getDate());
+ const s=String(v||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+z(m[2])+'-'+z(m[3]);
+ m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(m)return m[3]+'-'+z(m[2])+'-'+z(m[1]);
+ return new Date().toISOString().slice(0,10)}
+function rankOf(des,sheetTeam){
+ const d=tidy(des).replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+ const byName=RANKS.findIndex(r=>r.n.toUpperCase()===d);if(byName>-1&&byName!==OTH)return{r:byName,dn:''};
+ const M={'PRESIDENT':1,'MARKETING PRESIDENT':1,'VICE PRESIDENT':2,'SENIOR DIRECTOR':3,'MARKETING DIRECTOR':4,'DIRECTOR':4,'DEPUTY DIRECTOR':5,'ASSISTANT DIRECTOR':6,'CGM':7,'GM':8,'GENERAL MANAGER':8,'DGM':9,'AGM':10,'MARKETING MANAGER':11,'MANAGER':11,'MARKETING EXECUTIVE':12,'COUPANS TELE':13,'COUPONS TELE':13,'COUPENS TELE':13};
+ if(M[d]!=null)return{r:M[d],dn:''};
+ if(!d)return sheetTeam==='COUPONS TELE TEAM'?{r:13,dn:''}:INT_TEAMS.indexOf(sheetTeam)>-1?{r:OTH,dn:'STAFF'}:{r:12,dn:''};
+ const fix=tidy(des).replace(/EXICUTIVE|EXCUTIVE/g,'EXECUTIVE').replace(/DRIVERE/g,'DRIVER').replace(/WATCHMEN/g,'WATCHMAN').replace(/\s*,\s*/g,' - ');
+ return{r:OTH,dn:fix}}
+function sponsorTeam(sp,existing){
+ const tk=String(sp||'').toUpperCase().split(/[^A-Z]+/).filter(t=>t.length>=3&&t!=='LATE');if(!tk.length)return'';
+ const hits=existing.filter(m=>INT_TEAMS.indexOf(m.team)<0&&tk.every(t=>m.name.toUpperCase().split(/[^A-Z]+/).indexOf(t)>-1));
+ const teams=[...new Set(hits.map(m=>m.team))];return teams.length===1?teams[0]:''}
+function parseBook(wb,X){
+ const ex=allRecs(),byA={},byN={};ex.forEach(m=>{if(m.aad)byA[m.aad]=m;byN[nkey(m.name)]=byN[nkey(m.name)]||m});
+ const seenA={},seenN={},out=[];
+ wb.SheetNames.forEach(sn=>{
+  const rows=X.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null});
+  const hi=rows.findIndex(r=>r&&r.some(c=>/EMPLOYEE\s*NAME/i.test(String(c||''))));if(hi<0)return;
+  const H=rows[hi].map(c=>String(c||'').toUpperCase());
+  const col=re=>H.findIndex(h=>re.test(h));
+  const C={d:col(/DATE OF JOIN/),nm:col(/EMPLOYEE\s*NAME/),des:col(/DESIGNATION/),fs:col(/FATHER|SPOUSE/),sp:col(/SPONSOR/),p1:col(/PH\s*1|PHONE/),p2:col(/PH\s*2/),p3:col(/PH\s*3/),aad:col(/AADH?AA?R/),pan:col(/PAN/),ad:col(/ADDRESS/)};
+  const raw=tidy(sn),sheetTeam=TEAM_ALIAS[raw]||raw;
+  rows.slice(hi+1).forEach(r=>{
+   const g=k=>C[k]>-1?r[C[k]]:null,name=tidy(g('nm'));if(!name)return;
+   const warn=[];
+   let aad=okAad(g('aad'))||okAad(g('pan')),pan=okPan(g('pan'))||okPan(g('aad'));
+   if(!aad)warn.push(g('aad')||g('pan')?'Aadhaar in the sheet is not 12 digits, saved as pending':'No Aadhaar, saved as pending');
+   if(g('pan')&&!pan&&!okAad(g('pan')))warn.push('PAN '+tidy(g('pan'))+' is not valid, left empty');
+   const ph=okPh(g('p1'))||okPh(g('p2'))||okPh(g('p3'));if(!ph&&(g('p1')||g('p2')))warn.push('No valid 10-digit phone');
+   const rk=rankOf(g('des'),sheetTeam),sp=tidy(g('sp'));
+   let team=sheetTeam;if(team==='AGENT TEAM')team=sponsorTeam(sp,ex)||'AGENT TEAM';
+   const rec={name,aad,ph,r:rk.r,dn:rk.dn,team,d:xlDate(g('d'),X),s:'ACTIVE',lead:false,tv:0,tb:0,pan,fs:tidy(g('fs')),sp,ad:tidy(g('ad'))};
+   let have=aad&&byA[aad];const sameN=byN[nkey(name)];
+   if(!have&&sameN&&(!aad||!sameN.aad))have=sameN;
+   if(!have&&sameN)warn.push('Another member has the same name ('+idOf(sameN)+')');
+   let dupe=(aad&&seenA[aad])||(!aad&&seenN[nkey(name)]);
+   if(aad)seenA[aad]=1;seenN[nkey(name)]=1;
+   out.push({sheet:sn,rec,warn,have,dupe:!!dupe&&!have,pick:!have&&!dupe,res:''});
+  })});
+ return out}
+function teamOpts(){const t=new Set(allRecs().map(m=>m.team));INT_TEAMS.forEach(x=>t.add(x));IMP.forEach(x=>t.add(x.rec.team));return[...t].sort()}
+function drawImp(msg){
+ const N=IMP.filter(x=>x.pick).length,H=IMP.filter(x=>x.have).length,TO=teamOpts();
+ const agent=IMP.some(x=>tidy(x.sheet)==='AGENT TEAM'&&x.pick);
+ $('dlg').innerHTML=`<h3 class="sora" style="font-size:20px">Import members from Excel</h3>
+ <div class="hint" style="margin:2px 0 0">${IMP.length} rows read · <b>${N} new</b> to add · ${H} already in the register (skipped). Each person goes to the team of their sheet; you can change the team below.</div>
+ ${agent?`<div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span>Put every AGENT TEAM row in</span><select id="imall" style="width:auto"><option value="">(keep each row's team)</option>${TO.filter(t=>INT_TEAMS.indexOf(t)<0).map(t=>`<option>${esc(t)}</option>`).join('')}</select></div>`:''}
+ <div class="imp"><table class="plain"><thead><tr><th></th><th>Name</th><th>Sheet</th><th>Rank</th><th>Team</th><th>Aadhaar</th><th>Result</th></tr></thead><tbody>${IMP.map((x,i)=>`<tr><td><input type="checkbox" data-ic="${i}" ${x.pick?'checked':''} ${x.have||x.res==='ok'||IMPBUSY?'disabled':''} aria-label="Add ${esc(x.rec.name)}"></td>
+ <td><b>${esc(x.rec.name)}</b>${x.warn.length?`<div class="wn">${x.warn.map(esc).join('<br>')}</div>`:''}</td><td>${esc(x.sheet)}</td><td>${esc(x.rec.r===OTH&&x.rec.dn?x.rec.dn:RANKS[x.rec.r].n)}</td>
+ <td>${x.have?esc(x.have.team):`<select data-it="${i}" ${x.res==='ok'||IMPBUSY?'disabled':''}>${TO.map(t=>`<option ${t===x.rec.team?'selected':''}>${esc(t)}</option>`).join('')}</select>`}</td>
+ <td class="mono">${x.rec.aad?mask(fa(x.rec.aad)):'<span class="pend">Pending</span>'}</td>
+ <td>${x.have?'Already added as '+idOf(x.have):x.res==='ok'?'<span class="ok">Added</span>':x.res?`<span class="no">${esc(x.res)}</span>`:x.dupe?'Repeated row in file':''}</td></tr>`).join('')}</tbody></table></div>
+ <div class="fe" id="ime">${esc(msg||'')}</div><div class="row2"><button class="btn" id="imgo" ${N&&!IMPBUSY?'':'disabled'}>${IMPBUSY?'Adding...':'Add '+N+' new member'+(N===1?'':'s')}</button><button class="btn ghost" id="imc" ${IMPBUSY?'disabled':''}>Close</button></div>`;
+ $('dlg').querySelectorAll('[data-ic]').forEach(c=>c.onchange=()=>{IMP[+c.dataset.ic].pick=c.checked;drawImp()});
+ $('dlg').querySelectorAll('[data-it]').forEach(c=>c.onchange=()=>{IMP[+c.dataset.it].rec.team=c.value});
+ if($('imall'))$('imall').onchange=()=>{const v=$('imall').value;if(!v)return;IMP.forEach(x=>{if(tidy(x.sheet)==='AGENT TEAM'&&!x.have&&x.res!=='ok')x.rec.team=v});drawImp()};
+ $('imc').onclick=()=>$('dlg').close();
+ $('imgo').onclick=runImp;
+}
+async function runImp(){
+ if(IMPBUSY||role!=='admin')return;IMPBUSY=true;drawImp();let ok=0,bad=0;
+ for(const x of IMP){if(!x.pick||x.have||x.res==='ok')continue;
+  $('ime').textContent='Adding '+(ok+bad+1)+' of '+IMP.filter(y=>y.pick&&!y.have&&y.res!=='ok').length+'...';
+  const done=await save({...x.rec,n:nextNum()},true);
+  if(done){x.res='ok';x.pick=false;ok++}else{x.res=SAVEERR||'Could not save';bad++}}
+ IMPBUSY=false;render();drawImp(ok+' added'+(bad?', '+bad+' could not be saved (see the Result column)':'')+'.');
+}
+$('imp').onclick=()=>{if(role==='admin'){$('impf').value='';$('impf').click()}};
+$('impf').onchange=async()=>{const f=$('impf').files[0];if(!f)return;
+ $('imp').disabled=true;$('imp').classList.add('busy');
+ try{const X=await loadXlsx(),wb=X.read(await f.arrayBuffer(),{type:'array'});IMP=parseBook(wb,X);
+  if(!IMP.length){alert('No members found. The sheet needs an "EMPLOYEE NAME" column.');return}
+  $('dlg').classList.add('wide');drawImp();$('dlg').showModal()}
+ catch(e){alert('Could not read this Excel file: '+(e&&e.message?e.message:e))}
+ finally{$('imp').disabled=false;$('imp').classList.remove('busy')}};
+
 $('q').oninput=render;
 $('add').onclick=()=>openForm();$('log').onclick=openLog;$('vp').onclick=()=>{view='perf';render()};$('vm').onclick=()=>{view='comm';render()};$('mp').onchange=render;$('hlogo').src=document.querySelector('#login .brand.logo img').src;$('ren').onclick=openRename;$('exp').onclick=exportCsv;$('vl').onclick=()=>{view='list';render()};$('vc').onclick=()=>{view='chart';render()};
 
@@ -497,7 +614,8 @@ const ST={ready:{l:'Ready to buy',c:'#ffffff'},booked:{l:'Booked',c:'#2ea043'},s
 const SKEYS=['ready','booked','sold','mortgage'];
 const LAY=window.LAYOUTS||{};
 const APT={key:'svapts',name:'SV Apartments',floors:5,per:6,img:'/layouts/svapts.jpg',w:1200,h:943,area:945,
- rects:{6:[15,10,288,388],5:[435,10,712,388],4:[855,10,1181,388],1:[15,481,300,931],2:[388,481,669,931],3:[906,481,1181,931]}};
+ rects:{6:[15,10,288,388],5:[435,10,712,388],4:[855,10,1181,388],1:[15,481,300,931],2:[388,481,669,931],3:[906,481,1181,931]},
+ sold:[104,105,201,202,203,206,303,304,306,401,402,403,405,504,505,506]};
 let aptFloor=1,showArea=false,carsOn=!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const CARCOL=['#e63946','#1d3557','#f4a261','#2a9d8f','#6c757d','#ffb703','#8338ec','#ffffff','#111827'];
 function carsSvg(L){
@@ -524,7 +642,7 @@ const aptFace=no=>(no%100)>=4?'N':'S';
 const faceTxt=f=>f&&f.length?DIRN[f[0]]+(f.length>1?' (corner plot, also '+DIRN[f[1]]+')':''):'-';
 const swc=s=>s==='ready'?' sw':'';
 let PLOTS={},curProj=Object.keys(LAY)[0],zoom=(window.innerWidth<700?2.5:1),hideSt=new Set(),multi=false,selSet=new Set(),openNo=null,pendSt=null,stageProj=null,pjMsg='';
-const stOf=(pj,no)=>{const r=PLOTS[pj+':'+no];return r&&ST[r.st]?r.st:((LAY[pj]&&LAY[pj].mortgage||[]).indexOf(no)>-1?'mortgage':'ready')};
+const stOf=(pj,no)=>{const r=PLOTS[pj+':'+no];if(r&&ST[r.st])return r.st;if(pj===APT.key)return APT.sold.indexOf(no)>-1?'sold':'ready';return (LAY[pj]&&LAY[pj].mortgage||[]).indexOf(no)>-1?'mortgage':'ready'};
 const aptNos=()=>{const o=[];for(let f=1;f<=APT.floors;f++)for(let n=1;n<=APT.per;n++)o.push(f*100+n);return o};
 const pjCount=pj=>{if(pj===APT.key){const c={ready:0,booked:0,sold:0,mortgage:0,total:0};aptNos().forEach(n=>{c[stOf(pj,n)]++;c.total++});return c}const c={ready:0,booked:0,sold:0,mortgage:0,total:0};Object.keys(LAY[pj].plots).forEach(n=>{c[stOf(pj,+n)]++;c.total++});return c};
 function setMain(v){
@@ -677,18 +795,18 @@ $('zr').onclick=()=>{zoom=1;renderProj()};
 $('msel').onclick=()=>{multi=!multi;selSet=new Set();pendSt=null;pjMsg='';renderProj()};
 $('go').onclick=async()=>{const un=$('u').value.trim().toLowerCase(),btn=$('go');
  if(!un||!$('pw').value){$('err').textContent='Enter your username and password.';return}
- btn.disabled=true;$('err').textContent='';
+ btn.disabled=true;btn.classList.add('busy');$('err').textContent='';
  try{
   const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({u:un,p:$('pw').value})});
-  if(!r.ok){$('err').textContent=r.status===401?'Wrong username or password.':'Login is not available right now. Try again.';btn.disabled=false;return}
+  if(!r.ok){$('err').textContent=r.status===401?'Wrong username or password.':'Login is not available right now. Try again.';btn.disabled=false;btn.classList.remove('busy');return}
   const j=await r.json();TOKEN=j.token;role=j.role;
   const pr=await fetch('/api/people',{headers:{Authorization:'Bearer '+TOKEN}});
-  if(!pr.ok){$('err').textContent='Signed in, but the member list could not be loaded (error '+pr.status+'). Open /api/status on your site and check the database and password settings, then redeploy.';btn.disabled=false;return}
+  if(!pr.ok){$('err').textContent='Signed in, but the member list could not be loaded (error '+pr.status+'). Open /api/status on your site and check the database and password settings, then redeploy.';btn.disabled=false;btn.classList.remove('busy');return}
   Object.keys(BASE).forEach(k=>delete BASE[k]);(await pr.json()).forEach(p=>BASE[p.n]=p);
   PERSIST=pr.headers.get('x-persist')==='1';ACT={};PLOTS={};
   if(PERSIST){const ar=await fetch('/api/acts',{headers:{Authorization:'Bearer '+TOKEN}});if(ar.ok)(await ar.json()).forEach(a=>ACT[a.id]=a);const plr=await fetch('/api/plots',{headers:{Authorization:'Bearer '+TOKEN}});if(plr.ok)(await plr.json()).forEach(p=>PLOTS[p.id]=p)}
- }catch(e){$('err').textContent='Could not finish signing in: '+(e&&e.message?e.message:'network problem')+'. Reload the page (Ctrl+F5) and try again.';btn.disabled=false;return}
- btn.disabled=false;$('pw').value='';
+ }catch(e){$('err').textContent='Could not finish signing in: '+(e&&e.message?e.message:'network problem')+'. Reload the page (Ctrl+F5) and try again.';btn.disabled=false;btn.classList.remove('busy');return}
+ btn.disabled=false;btn.classList.remove('busy');$('pw').value='';
  $('login').classList.add('hide');$('app').classList.remove('hide');document.body.classList.add('in');window.scrollTo(0,0);
  $('rl').textContent=LABEL[role]+' access';$('ni').classList.toggle('hide',role==='viewer');openNo=null;pendSt=null;selSet=new Set();multi=false;setMain('team');teamF='ALL';view='list';$('q').value='';$('mp').value=new Date().toISOString().slice(0,7);render()};
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});

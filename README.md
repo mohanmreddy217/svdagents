@@ -55,3 +55,15 @@ If the yellow "Saving is not set up yet" bar still shows, the database is not co
 - Internal team section (between Team and Projects): COUPONS BD TEAM, COUPONS SALES TEAM, COUPONS TELE TEAM and INTERNAL TEAM. The old SV DEVELOPERS team is merged into INTERNAL TEAM (BD TEAM, SALES TEAM and COUPANS TELE TEAM are renamed to the COUPONS names). Old names stored in the database are converted automatically when the page loads.
 - Files changed in this update: `public/index.html`, `lib/people.js`.
 - Viewers do not see the Internal team tab, and the server never sends internal members (or their visits/bookings) to viewer logins. Files: public/index.html, api/people.js, api/acts.js, lib/teams.js.
+
+## Update: Excel import, sold flats, smoother buttons
+- **Import from Excel** (Admin only, button next to "Download Excel"): pick the enrollment workbook (for example SV_EMPLOYEES_ENROLLMENT_DETAILS.xlsx).
+  Each sheet is one team: INTERNAL TEAM, SALES TEAM -> COUPONS SALES TEAM, COUPANS TELE TEAM -> COUPONS TELE TEAM, BD TEAM -> COUPONS BD TEAM.
+  AGENT TEAM rows go to their sponsor's team when the sponsor is already a member (otherwise "AGENT TEAM"); you can change any row's team before saving.
+  People already in the register (same Aadhaar, or same name when one has no Aadhaar) are skipped, so the same file can be imported again safely.
+  Rows without a valid Aadhaar are added with Aadhaar "Pending". The page loads the Excel reader from cdn.sheetjs.com only when you click Import.
+- **SV Apartments sold flats** (shown red by default): 104, 105, 201, 202, 203, 206, 303, 304, 306, 401, 402, 403, 405, 504, 505, 506.
+  Stored as `APT.sold` in `public/index.html`. A status saved in the database for a flat still takes priority.
+- **Buttons** have smooth hover, press and colour animations everywhere (login included), a spinner while signing in,
+  and dialogs fade in. Animations are turned off when the device asks for reduced motion.
+- Files changed in this update: `public/index.html`, `README.md`.

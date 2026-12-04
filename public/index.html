@@ -394,7 +394,7 @@ function openTg(n){if(role!=='admin'||sec==='internal')return;const m=merged()[n
  modal(`<h3 class="sora" style="font-size:20px">Targets · ${esc(m.name)}</h3><div class="hint" style="margin:2px 0 0">Monthly targets, applied to every month.</div><div class="fg"><div><label for="tg1">Site visits</label><input id="tg1" type="number" min="0" value="${m.tv||0}"></div><div><label for="tg2">Plot bookings</label><input id="tg2" type="number" min="0" value="${m.tb||0}"></div></div><div class="fe" id="tge"></div><div class="row2"><button class="btn" id="tgs">Save</button><button class="btn ghost" id="tgc">Cancel</button></div>`);
  $('tgc').onclick=closeM;$('tgs').onclick=async()=>{if(await save({...m,tv:Math.max(0,+$('tg1').value||0),tb:Math.max(0,+$('tg2').value||0)}))closeM();else $('tge').textContent='Could not save. Try again.'}}
 function openLog(ed){
- if(!can('add'))return;const today=new Date().toISOString().slice(0,10);
+ if(ed&&!ed.id)ed=null;if(!can('add'))return;const today=new Date().toISOString().slice(0,10);
  $('dlg').innerHTML=`<h3 class="sora" style="font-size:20px">${ed?'Edit activity':'Log visit / booking'}</h3><div class="fg">
  <div class="w"><label for="a1">Activity</label><select id="a1"><option value="visit">Site visit</option><option value="book" ${ed&&ed.t==='book'?'selected':''}>Plot booking</option></select></div>
  <div class="w"><label for="a2s">Member</label><input id="a2s" type="search" placeholder="Search by name, ID or team" autocomplete="off"><select id="a2" size="5" style="margin-top:6px" aria-label="Matching members"></select><div class="hint" id="a2h" style="margin:4px 0 0"></div></div>
@@ -405,7 +405,9 @@ function openLog(ed){
  <div class="fe" id="fe"></div><div class="row2"><button class="btn" id="sv">Save</button><button class="btn ghost" id="cn">Cancel</button></div>`;
  $('a1').onchange=()=>$('bk').classList.toggle('hide',$('a1').value!=='book');
  const ML=allRecs().map(m=>({n:m.n,t:`${m.name} · ${idOf(m)} · ${m.team}`}));
- const fill=q=>{const L=ML.filter(x=>!q||x.t.toLowerCase().includes(q));$('a2').innerHTML=L.length?L.map(x=>`<option value="${x.n}">${esc(x.t)}</option>`).join(''):'<option value="" disabled>No one matches</option>';$('a2').selectedIndex=L.length===1?0:-1;$('a2h').textContent=L.length+' of '+ML.length+' people'};
+ const pk=()=>{const s=ML.find(x=>x.n===$('a2').value);$('a2h').textContent=s?'Selected: '+s.t:'Tap a name in the list to select it.'};
+ const fill=q=>{const cur=$('a2').value,L=ML.filter(x=>!q||x.t.toLowerCase().includes(q));$('a2').innerHTML=L.length?L.map(x=>`<option value="${x.n}">${esc(x.t)}</option>`).join(''):'<option value="" disabled>No one matches</option>';if(cur&&L.some(x=>x.n===cur))$('a2').value=cur;else $('a2').selectedIndex=L.length===1?0:-1;pk()};
+ $('a2').onchange=pk;
  fill('');$('a2s').oninput=()=>fill($('a2s').value.trim().toLowerCase());setTimeout(()=>$('a2s').focus(),0);
  if(ed){const em=ML.find(x=>x.n===ed.m);if(em){$('a2s').value=em.t.split(' · ')[1].toLowerCase();fill($('a2s').value);$('a2').value=ed.m}}
  $('a5').onchange=()=>$('vw').classList.toggle('hide',$('a5').value!=='FARM');
@@ -607,7 +609,7 @@ $('impf').onchange=async()=>{const f=$('impf').files[0];if(!f)return;
  finally{$('imp').disabled=false;$('imp').classList.remove('busy')}};
 
 $('q').oninput=render;
-$('add').onclick=()=>openForm();$('log').onclick=openLog;$('vp').onclick=()=>{view='perf';render()};$('vm').onclick=()=>{view='comm';render()};$('mp').onchange=render;$('hlogo').src=document.querySelector('#login .brand.logo img').src;$('ren').onclick=openRename;$('exp').onclick=exportCsv;$('vl').onclick=()=>{view='list';render()};$('vc').onclick=()=>{view='chart';render()};
+$('add').onclick=()=>openForm();$('log').onclick=()=>openLog();$('vp').onclick=()=>{view='perf';render()};$('vm').onclick=()=>{view='comm';render()};$('mp').onchange=render;$('hlogo').src=document.querySelector('#login .brand.logo img').src;$('ren').onclick=openRename;$('exp').onclick=exportCsv;$('vl').onclick=()=>{view='list';render()};$('vc').onclick=()=>{view='chart';render()};
 
 /* ---------- Projects and plots ---------- */
 const ST={ready:{l:'Ready to buy',c:'#ffffff'},booked:{l:'Booked',c:'#2ea043'},sold:{l:'Sold',c:'#d62828'},mortgage:{l:'Bank mortgage',c:'#f06eaa'}};
